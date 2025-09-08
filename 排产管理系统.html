@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排产管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: #ecf0f1;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #2980b9;
+            color: white;
+        }
+
+        .content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .table th {
+            background: #34495e;
+            color: white;
+        }
+
+        .table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .priority-high {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: #f39c12;
+        }
+
+        .status-production {
+            color: #3498db;
+        }
+
+        .status-completed {
+            color: #27ae60;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #34495e;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin-bottom: 10px;
+            color: #ecf0f1;
+        }
+
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .data-import {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .data-import textarea {
+            min-height: 100px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>排产管理系统</h1>
+            <p>基于交期驱动的智能排产调度系统</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('data-entry')">数据录入</button>
+            <button class="tab" onclick="showTab('production-schedule')">排产计划</button>
+            <button class="tab" onclick="showTab('capacity-analysis')">产能分析</button>
+            <button class="tab" onclick="showTab('data-management')">数据管理</button>
+        </div>
+
+        <!-- 数据录入界面 -->
+        <div id="data-entry" class="content">
+            <h2>接单数据录入</h2>
+            
+            <div class="data-import">
+                <h3>批量数据导入</h3>
+                <p>可以直接粘贴Excel或其他格式的数据，系统会自动解析</p>
+                <textarea id="bulkDataInput" placeholder="请粘贴数据，支持制表符分隔的格式，如：
+订单编号	客户名称	产品名称	数量	交期	备注
+SO001	客户A	产品1	100	2025-09-15	急单"></textarea>
+                <button class="btn" onclick="parseBulkData()">解析数据</button>
+                <button class="btn btn-success" onclick="importParsedData()">导入数据</button>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>订单编号</label>
+                    <input type="text" id="orderNumber" placeholder="如：SO001">
+                </div>
+                <div class="form-group">
+                    <label>客户名称</label>
+                    <input type="text" id="customerName" placeholder="客户名称">
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="productName" placeholder="产品名称">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="quantity" placeholder="生产数量">
+                </div>
+                <div class="form-group">
+                    <label>交期</label>
+                    <input type="date" id="deliveryDate">
+                </div>
+                <div class="form-group">
+                    <label>预估工时（小时）</label>
+                    <input type="number" id="estimatedHours" placeholder="预估生产工时">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>优先级</label>
+                    <select id="priority">
+                        <option value="high">高优先级</option>
+                        <option value="medium" selected>中优先级</option>
+                        <option value="low">低优先级</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="status">
+                        <option value="pending">待排产</option>
+                        <option value="production">生产中</option>
+                        <option value="completed">已完成</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="notes" placeholder="备注信息" rows="3"></textarea>
+            </div>
+
+            <button class="btn btn-success" onclick="addOrder()">添加订单</button>
+            <button class="btn" onclick="clearForm()">清空表单</button>
+
+            <div id="parsedDataPreview" class="hidden">
+                <h3>解析结果预览</h3>
+                <div id="parsedDataTable"></div>
+            </div>
+        </div>
+
+        <!-- 排产计划界面 -->
+        <div id="production-schedule" class="content hidden">
+            <h2>排产计划</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>总订单数</h3>
+                    <div class="number" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>待排产</h3>
+                    <div class="number" id="pendingOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>生产中</h3>
+                    <div class="number" id="productionOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>已完成</h3>
+                    <div class="number" id="completedOrders">0</div>
+                </div>
+            </div>
+
+            <div class="search-filter">
+                <input type="text" id="searchOrder" placeholder="搜索订单号或客户">
+                <select id="filterStatus">
+                    <option value="">所有状态</option>
+                    <option value="pending">待排产</option>
+                    <option value="production">生产中</option>
+                    <option value="completed">已完成</option>
+                </select>
+                <select id="filterPriority">
+                    <option value="">所有优先级</option>
+                    <option value="high">高优先级</option>
+                    <option value="medium">中优先级</option>
+                    <option value="low">低优先级</option>
+                </select>
+                <button class="btn" onclick="filterOrders()">筛选</button>
+                <button class="btn" onclick="generateSchedule()">生成排产计划</button>
+            </div>
+
+            <table class="table" id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>排产序号</th>
+                        <th>订单编号</th>
+                        <th>客户名称</th>
+                        <th>产品名称</th>
+                        <th>数量</th>
+                        <th>交期</th>
+                        <th>剩余天数</th>
+                        <th>预估工时</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 产能分析界面 -->
+        <div id="capacity-analysis" class="content hidden">
+            <h2>产能分析</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>日产能（小时）</label>
+                    <input type="number" id="dailyCapacity" value="8" placeholder="每日可用工时">
+                </div>
+                <div class="form-group">
+                    <label>工作日设置</label>
+                    <select id="workdaysPerWeek">
+                        <option value="5">5天工作制</option>
+                        <option value="6" selected>6天工作制</option>
+                        <option value="7">7天工作制</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>产能利用率（%）</label>
+                    <input type="number" id="capacityUtilization" value="85" placeholder="实际产能利用率">
+                </div>
+            </div>
+
+            <button class="btn" onclick="analyzeCapacity()">分析产能</button>
+
+            <div id="capacityResults">
+                <!-- 产能分析结果将在这里显示 -->
+            </div>
+        </div>
+
+        <!-- 数据管理界面 -->
+        <div id="data-management" class="content hidden">
+            <h2>数据管理</h2>
+            
+            <div class="form-row">
+                <button class="btn btn-success" onclick="exportData()">导出数据</button>
+                <button class="btn" onclick="backupData()">备份数据</button>
+                <button class="btn btn-danger" onclick="clearAllData()">清空所有数据</button>
+            </div>
+
+            <div id="dataStats">
+                <h3>数据统计</h3>
+                <div id="dataStatsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局数据存储
+        let orders = JSON.parse(localStorage.getItem('productionOrders')) || [];
+        let parsedData = [];
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScheduleDisplay();
+            updateStats();
+        });
+
+        // 切换标签页
+        function showTab(tabName) {
+            // 隐藏所有内容
+            document.querySelectorAll('.content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // 移除所有活动标签
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的内容
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            // 激活对应的标签
+            event.target.classList.add('active');
+
+            // 根据标签更新显示内容
+            if (tabName === 'production-schedule') {
+                updateScheduleDisplay();
+                updateStats();
+            } else if (tabName === 'data-management') {
+                updateDataStats();
+            }
+        }
+
+        // 添加订单
+        function addOrder() {
+            const orderData = {
+                id: Date.now(),
+                orderNumber: document.getElementById('orderNumber').value,
+                customerName: document.getElementById('customerName').value,
+                productName: document.getElementById('productName').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                deliveryDate: document.getElementById('deliveryDate').value,
+                estimatedHours: parseFloat(document.getElementById('estimatedHours').value) || 0,
+                priority: document.getElementById('priority').value,
+                status: document.getElementById('status').value,
+                notes: document.getElementById('notes').value,
+                createdDate: new Date().toISOString().split('T')[0]
+            };
+
+            // 验证必填字段
+            if (!orderData.orderNumber || !orderData.customerName || !orderData.productName || 
+                !orderData.quantity || !orderData.deliveryDate) {
+                alert('请填写所有必填字段！');
+                return;
+            }
+
+            orders.push(orderData);
+            saveData();
+            clearForm();
+            alert('订单添加成功！');
+            updateStats();
+        }
+
+        // 解析批量数据
+        function parseBulkData() {
+            const bulkData = document.getElementById('bulkDataInput').value.trim();
+            if (!bulkData) {
+                alert('请输入数据！');
+                return;
+            }
+
+            const lines = bulkData.split('\n');
+            parsedData = [];
+            
+            // 跳过表头（第一行）
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                const cols = line.split('\t');
+                if (cols.length >= 5) {
+                    parsedData.push({
+                        orderNumber: cols[0] || '',
+                        customerName: cols[1] || '',
+                        productName: cols[2] || '',
+                        quantity: parseInt(cols[3]) || 0,
+                        deliveryDate: cols[4] || '',
+                        estimatedHours: parseFloat(cols[5]) || 0,
+                        notes: cols[6] || ''
+                    });
+                }
+            }
+
+            displayParsedData();
+        }
+
+        // 显示解析的数据
+        function displayParsedData() {
+            const preview = document.getElementById('parsedDataPreview');
+            const table = document.getElementById('parsedDataTable');
+            
+            if (parsedData.length === 0) {
+                preview.classList.add('hidden');
+                return;
+            }
+
+            let html = '<table class="table"><thead><tr><th>订单编号</th><th>客户名称</th><th>产品名称</th><th>数量</th><th>交期</th><th>预估工时</th><th>备注</th></tr></thead><tbody>';
+            
+            parsedData.forEach(item => {
+                html += `<tr>
+                    <td>${item.orderNumber}</td>
+                    <td>${item.customerName}</td>
+                    <td>${item.productName}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.deliveryDate}</td>
+                    <td>${item.estimatedHours}</td>
+                    <td>${item.notes}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            table.innerHTML = html;
+            preview.classList.remove('hidden');
+        }
+
+        // 导入解析的数据
+        function importParsedData() {
+            if (parsedData.length === 0) {
+                alert('没有可导入的数据！');
+                return;
+            }
+
+            parsedData.forEach(item => {
+                const orderData = {
+                    id: Date.now() + Math.random(),
+                    orderNumber: item.orderNumber,
+                    customerName: item.customerName,
+                    productName: item.productName,
+                    quantity: item.quantity,
+                    deliveryDate: item.deliveryDate,
+                    estimatedHours: item.estimatedHours,
+                    priority: 'medium',
+                    status: 'pending',
+                    notes: item.notes,
+                    createdDate: new Date().toISOString().split('T')[0]
+                };
+                orders.push(orderData);
+            });
+
+            saveData();
+            document.getElementById('bulkDataInput').value = '';
+            document.getElementById('parsedDataPreview').classList.add('hidden');
+            parsedData = [];
+            alert(`成功导入 ${parsedData.length} 条订单！`);
+            updateStats();
+        }
+
+        // 清空表单
+        function clearForm() {
+            document.getElementById('orderNumber').value = '';
+            document.getElementById('customerName').value = '';
+            document.getElementById('productName').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('deliveryDate').value = '';
+            document.getElementById('estimatedHours').value = '';
+            document.getElementById('priority').value = 'medium';
+            document.getElementById('status').value = 'pending';
+            document.getElementById('notes').value = '';
+        }
+
+        // 生成排产计划（基于交期驱动）
+        function generateSchedule() {
+            // 按交期和优先级排序
+            const sortedOrders = [...orders].sort((a, b) => {
+                // 首先按优先级排序（高优先级在前）
+                const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+                if (priorityOrder[a.priority] !== priorityOrder[b.priority]) {
+                    return priorityOrder[a.priority] - priorityOrder[b.priority];
+                }
+                
+                // 然后按交期排序（早交期在前）
+                return new Date(a.deliveryDate) - new Date(b.deliveryDate);
+            });
+
+            updateScheduleDisplay(sortedOrders);
+            alert('已按交期和优先级生成排产计划！');
+        }
+
+        // 更新排产显示
+        function updateScheduleDisplay(ordersToShow = orders) {
+            const tbody = document.getElementById('scheduleTableBody');
+            tbody.innerHTML = '';
+
+            ordersToShow.forEach((order, index) => {
+                const row = tbody.insertRow();
+                const deliveryDate = new Date(order.deliveryDate);
+                const today = new Date();
+                const daysRemaining = Math.ceil((deliveryDate - today) / (1000 * 60 * 60 * 24));
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${order.orderNumber}</td>
+                    <td>${order.customerName}</td>
+                    <td>${order.productName}</td>
+                    <td>${order.quantity}</td>
+                    <td>${order.deliveryDate}</td>
+                    <td class="${daysRemaining < 0 ? 'priority-high' : daysRemaining < 7 ? 'priority-medium' : ''}">${daysRemaining}天</td>
+                    <td>${order.estimatedHours}小时</td>
+                    <td class="priority-${order.priority}">${getPriorityText(order.priority)}</td>
+                    <td class="status-${order.status}">${getStatusText(order.status)}</td>
+                    <td>
+                        <button class="btn" onclick="editOrder(${order.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteOrder(${order.id})">删除</button>
+                    </td>
+                `;
+            });
+        }
+
+        // 获取优先级文本
+        function getPriorityText(priority) {
+            const map = { 'high': '高', 'medium': '中', 'low': '低' };
+            return map[priority] || priority;
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const map = { 'pending': '待排产', 'production': '生产中', 'completed': '已完成' };
+            return map[status] || status;
+        }
+
+        // 筛选订单
+        function filterOrders() {
+            const search = document.getElementById('searchOrder').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const priorityFilter = document.getElementById('filterPriority').value;
+
+            const filtered = orders.filter(order => {
+                const matchSearch = !search || 
+                    order.orderNumber.toLowerCase().includes(search) ||
+                    order.customerName.toLowerCase().includes(search);
+                const matchStatus = !statusFilter || order.status === statusFilter;
+                const matchPriority = !priorityFilter || order.priority === priorityFilter;
+                
+                return matchSearch && matchStatus && matchPriority;
+            });
+
+            updateScheduleDisplay(filtered);
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            const total = orders.length;
+            const pending = orders.filter(o => o.status === 'pending').length;
+            const production = orders.filter(o => o.status === 'production').length;
+            const completed = orders.filter(o => o.status === 'completed').length;
+
+            document.getElementById('totalOrders').textContent = total;
+            document.getElementById('pendingOrders').textContent = pending;
+            document.getElementById('productionOrders').textContent = production;
+            document.getElementById('completedOrders').textContent = completed;
+        }
+
+        // 产能分析
+        function analyzeCapacity() {
+            const dailyCapacity = parseFloat(document.getElementById('dailyCapacity').value) || 8;
+            const workdays = parseInt(document.getElementById('workdaysPerWeek').value) || 6;
+            const utilization = parseFloat(document.getElementById('capacityUtilization').value) || 85;
+
+            const weeklyCapacity = dailyCapacity * workdays * (utilization / 100);
+            const monthlyCapacity = weeklyCapacity * 4.33; // 平均每月周数
+
+            const pendingOrders = orders.filter(o => o.status === 'pending');
+            const totalPendingHours = pendingOrders.reduce((sum, order) => sum + (order.estimatedHours || 0), 0);
+            const weeksNeeded = totalPendingHours / weeklyCapacity;
+
+            const resultsHtml = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>周产能</h3>
+                        <div class="number">${weeklyCapacity.toFixed(1)}小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>月产能</h3>
+                        <div class="number">${monthlyCapacity.toFixed(1)}小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>待产工时</h3>
+                        <div class="number">${totalPendingHours}小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>预计完成周期</h3>
+                        <div class="number">${weeksNeeded.toFixed(1)}周</div>
+                    </div>
+                </div>
+                
+                <h3>产能建议</h3>
+                <div style="background: #ecf0f1; padding: 15px; border-radius: 4px; margin-top: 15px;">
+                    ${weeksNeeded > 4 ? 
+                        '<p style="color: #e74c3c;"><strong>警告：</strong>当前订单量超出月产能，建议优化生产计划或增加产能。</p>' :
+                        '<p style="color: #27ae60;"><strong>良好：</strong>当前订单量在产能范围内。</p>'
+                    }
+                    <p>• 建议预留 15-20% 的产能缓冲应对紧急订单</p>
+                    <p>• 定期更新实际工时数据以提高产能预测准确性</p>
+                    <p>• 考虑按产品类型建立不同的工时标准</p>
+                </div>
+            `;
+
+            document.getElementById('capacityResults').innerHTML = resultsHtml;
+        }
+
+        // 编辑订单
+        function editOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            // 填充表单
+            document.getElementById('orderNumber').value = order.orderNumber;
+            document.getElementById('customerName').value = order.customerName;
+            document.getElementById('productName').value = order.productName;
+            document.getElementById('quantity').value = order.quantity;
+            document.getElementById('deliveryDate').value = order.deliveryDate;
+            document.getElementById('estimatedHours').value = order.estimatedHours;
+            document.getElementById('priority').value = order.priority;
+            document.getElementById('status').value = order.status;
+            document.getElementById('notes').value = order.notes;
+
+            // 删除原订单
+            deleteOrder(orderId, false);
+
+            // 切换到数据录入页面
+            showTab('data-entry');
+            document.querySelector('.tab[onclick="showTab(\'data-entry\')"]').click();
+        }
+
+        // 删除订单
+        function deleteOrder(orderId, confirm = true) {
+            if (confirm && !window.confirm('确定要删除这个订单吗？')) return;
+            
+            orders = orders.filter(o => o.id !== orderId);
+            saveData();
+            updateScheduleDisplay();
+            updateStats();
+        }
+
+        // 更新数据统计
+        function updateDataStats() {
+            const stats = {
+                totalOrders: orders.length,
+                totalHours: orders.reduce((sum, o) => sum + (o.estimatedHours || 0), 0),
+                avgHours: orders.length > 0 ? orders.reduce((sum, o) => sum + (o.estimatedHours || 0), 0) / orders.length : 0,
+                dataSize: JSON.stringify(orders).length
+            };
+
+            document.getElementById('dataStatsContent').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>总订单数</h3>
+                        <div class="number">${stats.totalOrders}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>总工时</h3>
+                        <div class="number">${stats.totalHours}小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>平均工时</h3>
+                        <div class="number">${stats.avgHours.toFixed(1)}小时</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>数据大小</h3>
+                        <div class="number">${(stats.dataSize / 1024).toFixed(1)}KB</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 导出数据
+        function exportData() {
+            const data = JSON.stringify(orders, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `排产数据_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 备份数据
+        function backupData() {
+            const backup = {
+                data: orders,
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+            localStorage.setItem('productionOrders_backup', JSON.stringify(backup));
+            alert('数据备份成功！');
+        }
+
+        // 清空所有数据
+        function clearAllData() {
+            if (!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+            
+            orders = [];
+            localStorage.removeItem('productionOrders');
+            updateScheduleDisplay();
+            updateStats();
+            alert('所有数据已清空！');
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            localStorage.setItem('productionOrders', JSON.stringify(orders));
+        }
+    </script>
+</body>
+</html>
