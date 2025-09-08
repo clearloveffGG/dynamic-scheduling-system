@@ -6,7 +6,14 @@
       "Bash(git init:*)",
       "Bash(gh repo create:*)",
       "Bash(git remote add:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)",
+      "Bash(git push:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh issue:*)",
+      "Read(//c/Users/Administrator/Desktop/epic-dynamic-scheduling/**)"
     ],
     "deny": [],
     "ask": []

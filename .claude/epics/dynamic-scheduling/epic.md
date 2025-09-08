@@ -4,7 +4,7 @@ status: backlog
 created: 2025-09-08T04:15:16Z
 progress: 0%
 prd: .claude/prds/dynamic-scheduling.md
-github: 待同步到GitHub时更新
+github: https://github.com/clearloveffGG/dynamic-scheduling-system/issues/22
 ---
 
 # Epic: 动态排产调度系统
@@ -183,18 +183,16 @@ model_params: id, model_version, parameters, created_at
 **开发理念**：从能用到好用，从数据记录到智能决策，让系统和用户一起成长。
 
 ## Tasks Created
-- [ ] 001.md - 数据基础设施搭建 (parallel: false)
-- [ ] 002.md - 订单管理模块开发 (parallel: false)
-- [ ] 003.md - 基础排产引擎开发 (parallel: false)
-- [ ] 004.md - 前端界面基础框架 (parallel: true)
-- [ ] 005.md - 前端订单管理界面 (parallel: true)
-- [ ] 006.md - 排产展示与进度跟踪 (parallel: true)
-- [ ] 007.md - 数据收集与学习框架 (parallel: true)
-- [ ] 008.md - 系统集成与部署优化 (parallel: false)
+- [ ] #23 - 数据基础设施搭建 (parallel: false)
+- [ ] #24 - 订单管理模块开发 (parallel: false)
+- [ ] #25 - 基础排产引擎开发 (parallel: false)
+- [ ] #26 - 前端界面基础框架 (parallel: true)
+- [ ] #27 - 前端订单管理界面 (parallel: true)
+- [ ] #28 - 排产展示与进度跟踪 (parallel: true)
+- [ ] #29 - 数据收集与学习框架 (parallel: true)
+- [ ] #30 - 系统集成与部署优化 (parallel: false)
 
 Total tasks: 8
 Parallel tasks: 4
 Sequential tasks: 4
 Estimated total effort: 236小时
-
-**下一步行动**：准备同步到GitHub？运行：`/pm:epic-sync dynamic-scheduling`
